@@ -18,6 +18,7 @@ import codecs
 
 from ._stream_info import StreamInfo
 from ._uri_utils import parse_data_uri, file_uri_to_path
+from ._llm_provider import create_llm_client
 
 from .converters import (
     PlainTextConverter,
@@ -116,6 +117,7 @@ class MarkItDown:
         self._llm_client: Any = None
         self._llm_model: Union[str | None] = None
         self._llm_prompt: Union[str | None] = None
+        self._llm_provider: Union[str | None] = None
         self._exiftool_path: Union[str | None] = None
         self._style_map: Union[str | None] = None
 
@@ -138,8 +140,16 @@ class MarkItDown:
         """
         if not self._builtins_enabled:
             # TODO: Move these into converter constructors
-            self._llm_client = kwargs.get("llm_client")
-            self._llm_model = kwargs.get("llm_model")
+            # Initialize LLM provider with priority: OpenRouter > OpenAI > custom client
+            llm_config = create_llm_client(
+                openrouter_api_key=kwargs.get("openrouter_api_key"),
+                openai_api_key=kwargs.get("openai_api_key"),
+                llm_client=kwargs.get("llm_client"),
+                llm_model=kwargs.get("llm_model"),
+            )
+            self._llm_client = llm_config.client
+            self._llm_model = llm_config.model
+            self._llm_provider = llm_config.provider
             self._llm_prompt = kwargs.get("llm_prompt")
             self._exiftool_path = kwargs.get("exiftool_path")
             self._style_map = kwargs.get("style_map")

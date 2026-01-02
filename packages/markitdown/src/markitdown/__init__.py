@@ -17,6 +17,7 @@ from ._exceptions import (
     FileConversionException,
     UnsupportedFormatException,
 )
+from ._llm_provider import LLMConfig, create_llm_client, is_llm_available
 
 __all__ = [
     "__version__",
@@ -31,4 +32,7 @@ __all__ = [
     "StreamInfo",
     "PRIORITY_SPECIFIC_FILE_FORMAT",
     "PRIORITY_GENERIC_FILE_FORMAT",
+    "LLMConfig",
+    "create_llm_client",
+    "is_llm_available",
 ]
